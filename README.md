@@ -60,11 +60,10 @@ Ensimmäisellä kerralla Whisper-malli ladataan ~/.cache/speech-to-clip/models/:
 ## Autostart (käynnistys kirjautuessa)
 
 ```bash
-cp scripts/speech-to-clip.desktop ~/.config/autostart/
+scripts/install-autostart.sh
 ```
 
-Muokkaa tiedostoa jos projekti ei ole polussa `~/Desktop/speech-to-clip-linux/`.
-Voit hallita autostartia myös Cinnamonin *Startup Applications* -valikosta.
+Tämä generoi `~/.config/autostart/speech-to-clip.desktop`:n polut juuri tämän klooniksesi mukaan. Voit hallita autostartia myös Cinnamonin *Startup Applications* -valikosta, tai poistaa: `rm ~/.config/autostart/speech-to-clip.desktop`.
 
 Päivittäinen hallinta:
 
