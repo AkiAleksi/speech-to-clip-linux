@@ -1,0 +1,8 @@
+sounddevice>=0.4.7
+numpy>=1.26,<3
+faster-whisper>=1.0.3
+platformdirs>=4.2
+pynput>=1.7
+pillow>=10
+# PyGObject (gi) comes from system site-packages via --system-site-packages
+# System deps: gir1.2-gtk-3.0, gir1.2-ayatanaappindicator3-0.1
