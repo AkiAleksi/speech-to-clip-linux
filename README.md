@@ -11,7 +11,7 @@ Paina pikanäppäintä → puhu → teksti ilmestyy automaattisesti aktiiviseen 
 ## Ominaisuudet
 
 - **Globaali pikanäppäin** (oletus `Ctrl+Alt+Space`) nauhoituksen aloittamiseen ja lopettamiseen
-- **Paikallinen Whisper** transkriptioon — yksityinen, offline, ilmainen ([`faster-whisper`](https://github.com/SYSTRAN/faster-whisper))
+- **OpenAI-transkriptio** (`whisper-1` / `gpt-4o-transcribe`) — erittäin tarkka, myös suomeksi (vaatii API-avaimen ja verkkoyhteyden)
 - **Älykäs liittäminen** — tunnistaa terminaalit ja VS Coden, kirjoittaa tekstin merkki kerrallaan (`xdotool type`); muissa ikkunoissa nopea `Ctrl+V`
 - **Kohdeikkunan muisti** — liittää aina siihen kenttään johon kursori osoitti hotkeyn painalluksen hetkellä
 - **Leikepöytä varmuuskopiona** (`xclip`) — jos auto-paste epäonnistuu, teksti on aina saatavilla `Ctrl+V`:llä
@@ -23,6 +23,7 @@ Paina pikanäppäintä → puhu → teksti ilmestyy automaattisesti aktiiviseen 
 
 - Linux Mint / Cinnamon, **X11**-sessio (ei Wayland — `xdotool` ei toimi Waylandissa)
 - Python 3.10+
+- OpenAI API -avain ([platform.openai.com](https://platform.openai.com/api-keys))
 
 ## Asennus
 
@@ -42,13 +43,21 @@ python3 -m venv --system-site-packages .venv
 
 `--system-site-packages` tarvitaan, jotta venv löytää järjestelmän `python3-gi`:n (tarjotin-ikonia varten).
 
-### 3. Ensimmäinen käynnistys
+### 3. API-avain
+
+Lisää avain `~/.profile`-tiedostoon (tai vastaavaan shell init -fileen), jotta autostart perii sen:
+
+```bash
+export OPENAI_API_KEY="sk-..."
+```
+
+Kirjaudu ulos ja takaisin sisään, jotta muuttuja päivittyy sessioon. Vaihtoehtoisesti voit tallentaa avaimen suoraan `config.toml`:iin (ks. alla) — env-muuttuja voittaa configin.
+
+### 4. Ensimmäinen käynnistys
 
 ```bash
 .venv/bin/python -m stt run
 ```
-
-Ensimmäisellä kerralla Whisper-malli ladataan ~/.cache/speech-to-clip/models/:iin (`small` ~470 MB, `medium` ~1.5 GB).
 
 ## Käyttö
 
@@ -78,9 +87,11 @@ Päivittäinen hallinta:
 `~/.config/speech-to-clip/config.toml` (luodaan käsin tai sovellus toimii oletuksilla):
 
 ```toml
-# Whisper-malli: tiny | base | small | medium | large-v3
-# medium = paras laatu suomelle, ~1.5 GB, ~3x hitaampi kuin small
-model = "medium"
+# OpenAI-transkriptiomalli: "whisper-1" | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe"
+model = "whisper-1"
+
+# API-avain. Vaihtoehto: jätä pois ja aseta OPENAI_API_KEY ympäristömuuttujaksi.
+# api_key = "sk-..."
 
 # Kieli (ISO 639-1)
 language = "fi"
@@ -90,9 +101,6 @@ hotkey = "<ctrl>+<alt>+<space>"
 
 # Liittyykö aktiiviseen ikkunaan automaattisesti
 auto_paste = true
-
-# CPU-optimoitu kvantisointi — jätä int8 ellei tiedä mitä tekee
-compute_type = "int8"
 ```
 
 ## Komennot
@@ -117,7 +125,7 @@ stt/
 ├── __main__.py      # CLI entry point (record / run / devices)
 ├── app.py           # daemon: hotkey → record → transcribe → paste
 ├── recorder.py      # sounddevice-pohjainen mikrofoninauhoitus
-├── transcriber.py   # faster-whisper wrapper
+├── transcriber.py   # OpenAI audio transcriptions -kutsu
 ├── paster.py        # xclip + xdotool (paste/type auto-detect)
 ├── hotkey.py        # pynput-pohjainen globaali hotkey
 ├── tray.py          # XApp.StatusIcon tarjotin

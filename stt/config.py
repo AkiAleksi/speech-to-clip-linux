@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass
 from pathlib import Path
 
 from platformdirs import user_config_dir, user_cache_dir
@@ -13,19 +13,16 @@ APP_NAME = "speech-to-clip"
 CONFIG_DIR = Path(user_config_dir(APP_NAME))
 CONFIG_PATH = CONFIG_DIR / "config.toml"
 CACHE_DIR = Path(user_cache_dir(APP_NAME))
-MODEL_DIR = CACHE_DIR / "models"
 
 
 @dataclass
 class Config:
-    # Whisper model: tiny | base | small | medium | large-v3
-    # small is the minimum viable for Finnish; medium is noticeably better.
-    model: str = "small"
-    # int8 is the CPU sweet spot (fastest, minor quality loss).
-    compute_type: str = "int8"
-    device: str = "cpu"
+    # OpenAI transcription model: "whisper-1" or "gpt-4o-transcribe" / "gpt-4o-mini-transcribe".
+    model: str = "whisper-1"
+    # OpenAI API key. If None, the openai SDK reads OPENAI_API_KEY from env.
+    api_key: str | None = None
     language: str = "fi"
-    # Microphone sample rate. Whisper expects 16 kHz internally; we record at 16k directly.
+    # Microphone sample rate. Whisper expects 16 kHz; we record at 16k directly.
     sample_rate: int = 16000
     # Auto-paste into the focused window after transcription.
     auto_paste: bool = True
@@ -48,4 +45,4 @@ class Config:
 
     def ensure_dirs(self) -> None:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-        MODEL_DIR.mkdir(parents=True, exist_ok=True)
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)

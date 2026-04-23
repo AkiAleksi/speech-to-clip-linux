@@ -1,6 +1,6 @@
 sounddevice>=0.4.7
 numpy>=1.26,<3
-faster-whisper>=1.0.3
+openai>=1.30
 platformdirs>=4.2
 pynput>=1.7
 pillow>=10

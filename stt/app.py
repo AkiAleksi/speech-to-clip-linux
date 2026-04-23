@@ -7,7 +7,7 @@ import subprocess
 import threading
 import time
 
-from .config import Config, MODEL_DIR
+from .config import Config
 from .hotkey import HotkeyListener
 from .paster import PasteError, deliver, get_active_window
 from .recorder import Recorder
@@ -44,15 +44,14 @@ class App:
 
         self._recorder = Recorder(sample_rate=cfg.sample_rate)
         self._transcriber = Transcriber(
-            model_size=cfg.model,
-            device=cfg.device,
-            compute_type=cfg.compute_type,
-            download_root=MODEL_DIR,
+            model=cfg.model,
+            api_key=cfg.api_key,
+            sample_rate=cfg.sample_rate,
         )
         self._tray = TrayIcon(on_quit=self._on_quit)
         self._hotkey = HotkeyListener(cfg.hotkey, self._on_hotkey)
 
-        self._state = State.LOADING
+        self._state = State.IDLE
         self._state_lock = threading.Lock()
         self._quitting = threading.Event()
         self._target_window: str | None = None
@@ -60,10 +59,10 @@ class App:
     # ---- lifecycle -----------------------------------------------------
 
     def run(self) -> None:
-        log.info("Starting speech-to-clip daemon (hotkey=%s)", self.cfg.hotkey)
+        log.info("Starting speech-to-clip daemon (hotkey=%s, model=%s)",
+                 self.cfg.hotkey, self.cfg.model)
         self._hotkey.start()
-        threading.Thread(target=self._preload_model, name="model-preload",
-                         daemon=True).start()
+        self._set_state(State.IDLE)
         try:
             # Blocks main thread until Quit in menu.
             self._tray.run()
@@ -71,18 +70,6 @@ class App:
             pass
         log.info("Shutting down")
         self._hotkey.stop()
-
-    def _preload_model(self) -> None:
-        t0 = time.monotonic()
-        try:
-            self._transcriber._ensure_loaded()
-        except Exception as e:
-            log.exception("Model load failed")
-            self._set_state(State.ERROR, f"model load: {e}")
-            _notify("Speech to Clip", f"Model load failed: {e}")
-            return
-        log.info("Model '%s' loaded in %.2fs", self.cfg.model, time.monotonic() - t0)
-        self._set_state(State.IDLE)
 
     def _on_quit(self) -> None:
         self._quitting.set()

@@ -17,7 +17,7 @@ import numpy as np
 import sounddevice as sd
 
 from .app import run_daemon
-from .config import Config, MODEL_DIR
+from .config import Config
 from .paster import deliver, PasteError
 from .recorder import Recorder
 from .transcriber import Transcriber
@@ -67,13 +67,12 @@ def _cmd_record(args: argparse.Namespace, cfg: Config) -> int:
         print("Too short to transcribe.", file=sys.stderr)
         return 1
 
-    print(f"… Transcribing with model '{cfg.model}' ({cfg.compute_type} on {cfg.device})…", flush=True)
+    print(f"… Transcribing with OpenAI model '{cfg.model}'…", flush=True)
     t0 = time.monotonic()
     transcriber = Transcriber(
-        model_size=cfg.model,
-        device=cfg.device,
-        compute_type=cfg.compute_type,
-        download_root=MODEL_DIR,
+        model=cfg.model,
+        api_key=cfg.api_key,
+        sample_rate=cfg.sample_rate,
     )
     text = transcriber.transcribe(audio, language=cfg.language)
     elapsed = time.monotonic() - t0
